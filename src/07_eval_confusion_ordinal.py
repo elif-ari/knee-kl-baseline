@@ -35,10 +35,18 @@ test_df = pd.read_csv(DATA_DIR / "test.csv")
 print("Val:", len(val_df))
 print("Test:", len(test_df))
 
+# -----------------------
+# CRITICAL: Normalize (ImageNet)
+# -----------------------
+IMAGENET_MEAN = (0.485, 0.456, 0.406)
+IMAGENET_STD  = (0.229, 0.224, 0.225)
+
 eval_tf = transforms.Compose([
     transforms.ToPILImage(),
-    transforms.Resize((IMG_SIZE, IMG_SIZE)),
+    transforms.Resize(256),
+    transforms.CenterCrop(IMG_SIZE),
     transforms.ToTensor(),
+    transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
 ])
 
 class KneeDataset(Dataset):
@@ -68,8 +76,8 @@ class KneeDataset(Dataset):
 
         return img, torch.tensor(label, dtype=torch.long), str(img_path)
 
-val_loader  = DataLoader(KneeDataset(val_df,  eval_tf, BASE_DIR),  batch_size=BATCH_SIZE, shuffle=False, num_workers=0)
-test_loader = DataLoader(KneeDataset(test_df, eval_tf, BASE_DIR),  batch_size=BATCH_SIZE, shuffle=False, num_workers=0)
+val_loader  = DataLoader(KneeDataset(val_df,  eval_tf, BASE_DIR), batch_size=BATCH_SIZE, shuffle=False, num_workers=0)
+test_loader = DataLoader(KneeDataset(test_df, eval_tf, BASE_DIR), batch_size=BATCH_SIZE, shuffle=False, num_workers=0)
 
 # -----------------------
 # Model
@@ -85,10 +93,6 @@ class OrdinalNet(nn.Module):
         feats = self.backbone(x)
         return self.head(feats)
 
-def probs_to_class(probs: torch.Tensor, thresholds=(0.5,0.5,0.5,0.5)) -> torch.Tensor:
-    thr = torch.tensor(thresholds, device=probs.device).view(1, -1)
-    return (probs > thr).sum(dim=1)
-
 @torch.no_grad()
 def collect_probs(loader):
     model.eval()
@@ -103,7 +107,6 @@ def collect_probs(loader):
     return np.concatenate(all_probs), np.concatenate(all_y), all_paths
 
 def macro_f1_from_cm(cm):
-    # macro F1 hesapla (sklearn kullanmadan hızlı)
     eps = 1e-9
     f1s = []
     for k in range(cm.shape[0]):
@@ -118,24 +121,28 @@ def macro_f1_from_cm(cm):
 
 def tune_thresholds(val_probs, val_y):
     """
-    Çok basit ve etkili: her threshold için 0.2..0.8 arası tarıyoruz
-    (ordinalde genelde yeterli)
+    Threshold tuning (macro-F1) on VAL.
+    Not: Bu 13^4 = 28561 kombinasyon; gayet makul.
+    Hız istersen grid'i 0.3..0.7 (9 adım) yapabilirsin.
     """
-    grid = np.linspace(0.2, 0.8, 13)  # 0.2,0.25,...0.8
-    best_thr = (0.5,0.5,0.5,0.5)
+    grid = np.linspace(0.2, 0.8, 13)  # 0.2, 0.25, ... 0.8
+    best_thr = (0.5, 0.5, 0.5, 0.5)
     best_score = -1.0
 
     for t0 in grid:
         for t1 in grid:
             for t2 in grid:
                 for t3 in grid:
-                    thr = (t0,t1,t2,t3)
-                    pred = (val_probs > np.array(thr).reshape(1,-1)).sum(axis=1)
+                    thr = np.array([t0, t1, t2, t3], dtype=np.float32).reshape(1, -1)
+                    pred = (val_probs > thr).sum(axis=1)
+
                     cm = confusion_matrix(val_y, pred, labels=list(range(NUM_CLASSES)))
                     score = macro_f1_from_cm(cm)
+
                     if score > best_score:
                         best_score = score
-                        best_thr = thr
+                        best_thr = (float(t0), float(t1), float(t2), float(t3))
+
     return best_thr, best_score
 
 # -----------------------
@@ -154,14 +161,22 @@ print("Loaded:", ckpt_path)
 # -----------------------
 val_probs, val_y, _ = collect_probs(val_loader)
 best_thr, best_val_macro_f1 = tune_thresholds(val_probs, val_y)
-print("\nBest thresholds (val):", best_thr)
-print("Best val macro_f1 (approx):", round(best_val_macro_f1, 4))
+
+print("\nBest thresholds (VAL):", best_thr)
+print("Best VAL macro_f1:", round(best_val_macro_f1, 4))
+
+# Kaydet (işine yarar)
+thr_out = RUNS_DIR / "best_thresholds.txt"
+with open(thr_out, "w", encoding="utf-8") as f:
+    f.write(f"best_thr={best_thr}\n")
+    f.write(f"best_val_macro_f1={best_val_macro_f1}\n")
+print("Saved thresholds:", thr_out)
 
 # -----------------------
 # 2) Test evaluate (tuned thresholds)
 # -----------------------
 test_probs, test_y, test_paths = collect_probs(test_loader)
-test_pred = (test_probs > np.array(best_thr).reshape(1,-1)).sum(axis=1)
+test_pred = (test_probs > np.array(best_thr).reshape(1, -1)).sum(axis=1)
 
 print("\n=== Classification Report (Test / Ordinal, tuned thresholds) ===")
 print(classification_report(test_y, test_pred, digits=4, zero_division=0))
@@ -178,6 +193,7 @@ disp = ConfusionMatrixDisplay.from_predictions(
     normalize="true",
     xticks_rotation=45
 )
+
 plt.title("Ordinal Model - Confusion Matrix (Normalized, Tuned Thresholds)")
 plt.tight_layout()
 
@@ -196,4 +212,4 @@ out_csv = RUNS_DIR / "ordinal_misclassified_tuned.csv"
 wrong_df.to_csv(out_csv, index=False)
 print("Saved misclassified list:", out_csv)
 
-plt.show()
+plt.show()   
