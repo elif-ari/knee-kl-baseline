@@ -5,12 +5,20 @@ __pycache__/
 
 # Node
 node_modules/
-.next/
 
-# Env
-.env
-.env.local
+# ML / generated files
+OSAIL_KL_Dataset/data/
+OSAIL_KL_Dataset/runs/
+OSAIL_KL_Dataset/uploads/
+OSAIL_KL_Dataset/knee_yolo/
 
-# OS
+# Model artifacts
+*.pt
+*.pth
+*.joblib
+*.pkl
+
+# OS / editor
 .DS_Store
 Thumbs.db
+.vscode/
