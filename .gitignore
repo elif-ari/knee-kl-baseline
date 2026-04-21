@@ -1,12 +1,12 @@
 # Python
-.venv/
-__pycache__/
+OSAIL_KL_Dataset/.venv/
+OSAIL_KL_Dataset/__pycache__/
 *.pyc
 
 # Node
 node_modules/
 
-# ML / generated files
+# ML outputs / data
 OSAIL_KL_Dataset/data/
 OSAIL_KL_Dataset/runs/
 OSAIL_KL_Dataset/uploads/
