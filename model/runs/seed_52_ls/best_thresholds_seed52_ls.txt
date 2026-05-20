@@ -1,0 +1,5 @@
+seed=52
+ls_epsilon=0.1
+ord_smooth=0.05
+best_thr=(0.6, 0.35, 0.45, 0.5)
+best_val_macro_f1=0.5863162996197503

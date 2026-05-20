@@ -1,0 +1,5 @@
+path,true_label,pred_label,correct,threshold_prob_0,threshold_prob_1,threshold_prob_2,threshold_prob_3
+C:\ML_Projects\OSAIL_KL_Dataset\data\labeled\3\labeled_KL3_image49.png,3,2,0,0.9568648934364319,0.8274593949317932,0.06404679268598557,0.0008425447158515453
+C:\ML_Projects\OSAIL_KL_Dataset\data\labeled\3\labeled_KL3_image215.png,3,2,0,0.9993532299995422,0.9939549565315247,0.33514687418937683,3.285480852355249e-05
+C:\ML_Projects\OSAIL_KL_Dataset\data\labeled\3\labeled_KL3_image293.png,3,2,0,0.9996985197067261,0.9961424469947815,0.13145306706428528,2.0150571799604222e-05
+C:\ML_Projects\OSAIL_KL_Dataset\data\labeled\3\labeled_KL3_image33.png,3,2,0,0.7766261696815491,0.6733868718147278,0.375875860452652,0.04608115926384926

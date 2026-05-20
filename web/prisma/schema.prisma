@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+
+
+model User {
+  id            String       @id @default(cuid())
+  name          String
+  email         String       @unique
+  password      String
+  age           Int?
+  gender        String?
+  createdAt     DateTime     @default(now())
+  predictions   Prediction[]
+}
+
+model Prediction {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  score         Int
+  durationMin   Int
+  durationMax   Int
+  confidence    Float
+  xrayPath      String?
+  surgeryDate   DateTime?
+
+  overlayBase64 String?
+  heatmapBase64 String?
+  overlayPath   String?
+  heatmapPath   String?
+
+  createdAt     DateTime @default(now())
+}

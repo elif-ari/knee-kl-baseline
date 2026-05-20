@@ -1,22 +1,32 @@
 # Python
-OSAIL_KL_Dataset/.venv/
-OSAIL_KL_Dataset/__pycache__/
+model/.venv/
+model/__pycache__/
 *.pyc
 
 # Node
-node_modules/
+**/node_modules/
 
 # ML outputs / data
-OSAIL_KL_Dataset/data/
-OSAIL_KL_Dataset/runs/
-OSAIL_KL_Dataset/uploads/
-OSAIL_KL_Dataset/knee_yolo/
+model/data/
+model/runs/
+model/uploads/
+model/knee_yolo/
 
 # Model artifacts
 *.pt
 *.pth
 *.joblib
 *.pkl
+
+# Next.js
+web/.next/
+web/.env
+
+# Expo
+mobile/.expo/
+
+# DB
+**/*.db
 
 # OS / editor
 .DS_Store

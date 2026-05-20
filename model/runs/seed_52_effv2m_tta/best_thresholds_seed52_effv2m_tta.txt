@@ -1,0 +1,4 @@
+seed=52
+TTA_N=8
+best_thr=(0.4, 0.3, 0.55, 0.35)
+best_val_macro_f1_tta=0.6501262504440215

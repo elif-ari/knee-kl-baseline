@@ -1,0 +1,51 @@
+
+=======================================================
+  LABEL SMOOTHING ÖZET
+  seed=52 | LS_EPSILON=0.1 | ORD_SMOOTH=0.05
+  best_epoch=24
+  VAL macro F1 (tuned) : 0.5916
+  TEST macro F1        : 0.6061
+  [Baseline seed 52]   : val=0.6145 | test=0.5548
+=======================================================
+
+=======================================================
+  LABEL SMOOTHING ÖZET
+  seed=52 | LS_EPSILON=0.1 | ORD_SMOOTH=0.05
+  best_epoch=19
+  VAL macro F1 (tuned) : 0.5863
+  TEST macro F1        : 0.5930
+  [Baseline seed 52]   : val=0.6145 | test=0.5548
+=======================================================
+
+============================================================
+  SIMPLE AUG ABLATION SUMMARY
+  seed=52
+  best_epoch=19
+  VAL macro F1 (tuned) : 0.6097
+  TEST macro F1        : 0.6204
+============================================================
+
+============================================================
+  SIMPLE AUG + B4 SUMMARY
+  seed=52
+  best_epoch=20
+  VAL macro F1 (tuned) : 0.5994
+  TEST macro F1        : 0.5451
+============================================================
+
+============================================================
+  EfficientNetV2-M + TTA SUMMARY
+  seed=52  |  TTA_N=8
+  best_epoch=23
+  VAL macro F1 (TTA+tuned) : 0.6501
+  TEST macro F1 (TTA)      : 0.6415
+============================================================
+
+============================================================
+  EfficientNetV2-M + TTA + MIXUP SUMMARY
+  seed=52  |  TTA_N=8
+  MIXUP_ALPHA=0.4  |  MIXUP_PROB=0.5
+  best_epoch=21
+  VAL macro F1 (TTA+tuned) : 0.6495
+  TEST macro F1 (TTA)      : 0.6410
+============================================================

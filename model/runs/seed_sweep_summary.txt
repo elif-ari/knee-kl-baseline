@@ -1,0 +1,11 @@
+seed=42 | best_epoch=21 | val_f1_tuned=0.5621
+seed=52 | best_epoch=24 | val_f1_tuned=0.6145
+seed=62 | best_epoch=21 | val_f1_tuned=0.5749
+
+=======================================================
+  ENSEMBLE ÖZET
+  Seeds          : [42, 52, 62]
+  Best thr (VAL) : (0.6, 0.3, 0.6, 0.45)
+  VAL macro F1   : 0.5911
+  TEST macro F1  : 0.5750
+=======================================================
